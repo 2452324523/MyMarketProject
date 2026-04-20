@@ -1,0 +1,43 @@
+
+def add_users():
+    db = get_db()
+    cursor = db.cursor()
+
+    users = [
+        ("Admin", "System", "admin@gmail.com", "123456", "admin"),
+        ("User1", "Test", "user1@gmail.com", "111111", "user"),
+        ("User2", "Demo", "user2@gmail.com", "222222", "user"),
+    ]
+
+    for nom, prenom, email, password, role in users:
+
+        # 🔍 check if user already exists
+        cursor.execute(
+            "SELECT id_user FROM utilisateur WHERE Email_user=%s",
+            (email,)
+        )
+        exist = cursor.fetchone()
+
+        if exist:
+            print(f"⚠️ Skipped (already exists): {email}")
+            continue
+
+        # 🔐 hash password
+        hashed_password = generate_password_hash(password)
+
+        # 💾 insert user
+        cursor.execute("""
+            INSERT INTO utilisateur (nom_user, prenom_user, Email_user, mot_de_passe, role)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (nom, prenom, email, hashed_password, role))
+
+        print(f"✅ Added: {email}")
+
+    db.commit()
+    cursor.close()
+    db.close()
+
+    print("🎉 All users processed successfully!")
+
+if __name__ == "__main__":
+    add_users()

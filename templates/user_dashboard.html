@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketPlace - Accueil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --bg-light: #f1f5f9;
+            --text-muted: #64748b;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; transition: 0.2s; }
+
+        body {
+            font-family: 'Poppins', 'Tajawal', sans-serif;
+            background: var(--bg-light);
+            color: #1e293b;
+            padding-top: 150px; /* لترك مساحة للهيدر والفلتر الثابتين */
+        }
+
+        /* الجزء العلوي الثابت بالكامل */
+        .fixed-top-section {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+            background: white; border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* الهيدر المصغر */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 5%; background: var(--primary); color: white;
+        }
+        .header h1 { font-size: 20px; font-weight: 700; }
+
+        /* شريط الفلترة الثابت والمصغر */
+        .filter-sticky-bar {
+            background: white; padding: 12px 5%;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .filter-form { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .filter-group { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 150px; }
+        .filter-group label { font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+
+        .filter-input {
+            width: 100%; padding: 8px 12px; border: 1px solid #e2e8f0;
+            border-radius: 8px; font-size: 13px; background: #f8fafc;
+        }
+        .filter-input:focus { border-color: var(--secondary); outline: none; background: white; }
+
+        /* Buttons */
+        .btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 13px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-add { background: var(--secondary); color: white; }
+        .btn-filter { background: var(--primary); color: white; }
+        .btn-reset { background: #f1f5f9; color: var(--text-muted); }
+        .btn-reset:hover { background: #e2e8f0; }
+
+        /* Grid */
+        .container { max-width: 1300px; margin: 0 auto; padding: 20px; }
+
+        /* تصغير حجم الكروت (Product Cards) */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); /* تصغير الحد الأدنى للعرض */
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white; border-radius: 12px; overflow: hidden;
+            border: 1px solid #e2e8f0; display: flex; flex-direction: column;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+
+        .img-box { width: 100%; height: 180px; position: relative; background: #eee; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .price-badge {
+            position: absolute; top: 10px; right: 10px;
+            background: var(--accent); color: white; padding: 4px 10px;
+            border-radius: 6px; font-weight: 700; font-size: 14px;
+        }
+
+        .product-info { padding: 15px; flex-grow: 1; }
+        .product-title { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 5px; height: 24px; overflow: hidden; }
+
+        .meta-tags { display: flex; gap: 5px; margin-bottom: 12px; }
+        .tag { font-size: 10px; background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 4px; }
+
+        .vendeur-bar {
+            display: flex; align-items: center; gap: 8px; padding-top: 10px;
+            border-top: 1px solid #f8fafc; font-size: 11px; color: var(--text-muted);
+        }
+
+        .view-btn {
+            background: var(--primary); color: white; width: 100%; margin-top: 12px;
+            padding: 10px; border-radius: 8px; text-decoration: none; text-align: center;
+            font-size: 12px; font-weight: 700;
+        }
+        .view-btn:hover { background: var(--secondary); }
+
+        .pagination { margin: 40px 0; display: flex; justify-content: center; gap: 10px; align-items: center; }
+        .page-link { padding: 8px 14px; background: white; border-radius: 6px; text-decoration: none; color: var(--primary); border: 1px solid #e2e8f0; font-size: 13px; }
+
+        @media (max-width: 768px) {
+            body { padding-top: 220px; }
+            .filter-form { flex-direction: column; align-items: stretch; }
+        }
+
+        /* اجعل الحاويات مرنة وليست بعرض ثابت */
+         .container {
+            width: 95%; /* بدلاً من px استخدم النسب المئوية */
+            max-width: 1200px;
+            margin: 0 auto;
+         }
+
+/* في الشاشات الصغيرة (أقل من 600px) */
+         @media (max-width: 600px) {
+        /* تصغير الخطوط لتناسب الهاتف */
+           h1 { font-size: 20px !important; }
+
+        /* جعل الأزرار تأخذ عرض الشاشة بالكامل ليسهل الضغط عليها بالإبهام */
+        .btn, .contact-btn {
+          width: 100%;
+          padding: 15px; /* مساحة أكبر للضغط */
+          font-size: 16px;
+        }
+
+        /* تحويل الجداول أو الشبكات (Grids) إلى عمود واحد */
+        .products-grid, .offers-grid {
+          grid-template-columns: 1fr !important;
+        }
+        }
+
+
+
+
+
+
+    </style>
+</head>
+<body>
+
+<div class="fixed-top-section">
+    <div class="header">
+        <h1>🚀 MarketPlace</h1>
+        <div>
+            {% if session.get('user_id') %}
+                <a href="/profile" class="btn" style="color:white; opacity:0.9;">👤 Profile</a>
+                <a href="/add_annonce" class="btn btn-add">➕ Ajouter</a>
+                <a href="/logout" class="btn" style="color:#ffcfcf; margin-left:10px;">Quitter</a>
+            {% else %}
+                <a href="/login" class="btn btn-add">Se Connecter</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="filter-sticky-bar">
+        <form method="GET" action="{{ url_for('user_dashboard') }}" class="filter-form">
+            <div class="filter-group">
+                <label>📂 Catégorie</label>
+                <select name="category" class="filter-input">
+                    <option value="">Toutes</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id_catg }}" {% if filters.category == cat.id_catg|string %}selected{% endif %}>{{ cat.nom_catg }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>📦 Produit</label>
+                <select name="product" class="filter-input">
+                    <option value="">Tous</option>
+                    {% for prod in all_products %}
+                    <option value="{{ prod.id_prod }}" {% if filters.product == prod.id_prod|string %}selected{% endif %}>{{ prod.nom_prod }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group" style="max-width: 150px;">
+                <label>💰 Max</label>
+                <input type="number" name="max_price" class="filter-input" value="{{ filters.max_price }}" placeholder="MRU">
+            </div>
+
+            <button type="submit" class="btn btn-filter">🔍 Filtrer</button>
+
+            <a href="{{ url_for('user_dashboard') }}" class="btn btn-reset">🔄 Réinitialiser</a>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="products-grid">
+        {% for ad in all_annonces %}
+        <div class="product-card">
+            <div class="img-box">
+                <div class="price-badge">{{ ad.prix }} MRU</div>
+                {% if ad.url_img %}
+                    <img src="{{ url_for('static', filename='uploads/' + ad.url_img) }}" onerror="this.src='https://via.placeholder.com/300x200'">
+                {% else %}
+                    <img src="https://via.placeholder.com/300x200?text=No+Image">
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <div class="product-title">{{ ad.titre }}</div>
+                <div class="meta-tags">
+                    <span class="tag">{{ ad.nom_prod }}</span>
+                    <span class="tag">{{ ad.marque }}</span>
+                </div>
+                <div class="vendeur-bar">
+                    <div style="width:20px; height:20px; background:#e2e8f0; border-radius:50%; text-align:center; line-height:20px; font-weight:bold; color:var(--primary); font-size:10px;">{{ ad.nom_user[0]|upper }}</div>
+                    <span>Par <strong>{{ ad.nom_user }}</strong></span>
+                </div>
+
+                <a href="{{ url_for('product_details', id_prod=ad.id_prod) }}" class="view-btn">Voir Détails</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="pagination">
+        {% if page > 1 %}
+            <a href="{{ url_for('user_dashboard', page=page-1, **filters) }}" class="page-link">« Précédent</a>
+        {% endif %}
+        <span style="font-size: 13px; color: var(--text-muted);">{{ page }} / {{ total_pages }}</span>
+        {% if page < total_pages %}
+            <a href="{{ url_for('user_dashboard', page=page+1, **filters) }}" class="page-link">Suivant »</a>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

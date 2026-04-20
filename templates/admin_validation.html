@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Validation Admin - Demandes</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; background: #f0f2f5; color: #333; }
+        .table-container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 1000px; margin: auto; }
+        h2 { color: #1e3a8a; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; margin-bottom: 25px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f8fafc; color: #64748b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        th, td { padding: 16px; border-bottom: 1px solid #edf2f7; text-align: left; }
+
+        .img-preview { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid #eee; }
+        .user-badge { background: #e0e7ff; color: #4338ca; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem; font-weight: 600; }
+
+        .btn { padding: 8px 16px; border-radius: 6px; text-decoration: none; color: white; font-size: 0.85rem; font-weight: bold; transition: opacity 0.2s; display: inline-block; }
+        .approve { background: #10b981; margin-right: 5px; }
+        .reject { background: #ef4444; }
+        .btn:hover { opacity: 0.85; }
+
+        /* التنسيق الخاص بالرسائل التنبيهية */
+        .flash { padding: 12px; margin-bottom: 20px; border-radius: 8px; font-weight: 500; text-align: center; }
+        .success { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+        .danger, .warning { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+
+        .back-link { display: block; margin-top: 30px; text-align: center; text-decoration: none; color: #1e3a8a; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="table-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <h2>🔔 Demandes d'annonces en attente ({{ demandes|length }})</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Utilisateur</th>
+                    <th>Titre</th>
+                    <th>Modèle Produit</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in demandes %}
+                <tr>
+                    <td>
+                        {% if d[5] %}
+                            <img src="{{ url_for('static', filename='uploads/' + d[5]) }}" class="img-preview" alt="Produit">
+                        {% else %}
+                            <div style="width:60px; height:60px; background:#f1f5f9; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#94a3b8;">No Image</div>
+                        {% endif %}
+                    </td>
+                    <td><span class="user-badge">{{ d[3] }}</span></td> <td><strong>{{ d[1] }}</strong></td>               <td style="color: #64748b;">{{ d[4] }}</td>         <td>
+                        <a href="{{ url_for('approve_annonce', id=d[0]) }}" class="btn approve">Approuver</a>
+                        <a href="{{ url_for('reject_annonce', id=d[0]) }}" class="btn reject">Rejeter</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #94a3b8; padding: 50px; font-style: italic;">
+                        ✨ Aucune demande en attente pour le moment.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('user_dashboard') }}" class="back-link">← Retour au Dashboard Admin</a>
+
+</body>
+</html>

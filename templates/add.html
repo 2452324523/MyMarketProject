@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter - {{ section }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; max-width: 600px; margin: auto; background: #f4f7f6; color: #333; }
+        form { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h2 { color: #1e3a8a; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        label { display: block; margin-top: 15px; font-weight: bold; font-size: 0.9em; color: #4b5563; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; transition: border-color 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+        input[type="submit"] { background: #1e3a8a; color: white; border: none; cursor: pointer; margin-top: 25px; font-weight: bold; font-size: 16px; transition: background 0.3s; width: 100%; }
+        input[type="submit"]:hover { background: #1e40af; }
+        .back-link { display: inline-block; margin-top: 20px; text-decoration: none; color: #1e3a8a; font-weight: 500; }
+
+        .selection-group { background: #f9fafb; padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px dashed #cbd5e1; }
+        .auth-message { text-align: center; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .btn-login { display: inline-block; margin-top: 15px; padding: 10px 20px; background: #1e3a8a; color: white; text-decoration: none; border-radius: 6px; }
+
+        .flash-messages { list-style: none; padding: 0; margin-bottom: 20px; }
+        .flash { padding: 12px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: 500; }
+        .flash.success { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+        .flash.danger { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+        .flash.warning { background: #fef3c7; color: #92400e; border: 1px solid #fbbf24; }
+
+        .info-text { font-size: 0.8em; color: #6b7280; margin-top: 4px; display: block; }
+    </style>
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for category, message in messages %}
+            <li class="flash {{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% if section == "annonce" %}
+        {% if not session.get('user_id') %}
+            <div class="auth-message">
+                <h2 style="color: #ef4444; border: none;">Accès Refusé</h2>
+                <p>Il faut se connecter pour proposer une annonce.</p>
+                <a href="{{ url_for('login') }}" class="btn-login">Se connecter</a>
+            </div>
+        {% else %}
+            <h2>Proposer une Annonce</h2>
+            <form method="post" enctype="multipart/form-data">
+                <label>Titre de l'annonce :</label>
+                <input type="text" name="titre" placeholder="Ex: iPhone 14 Pro neuf" required>
+
+                <label>Description :</label>
+                <textarea name="description" rows="4" placeholder="Décrivez l'état de l'article..."></textarea>
+
+                <label>Prix estimé (MRU) :</label>
+                <input type="number" name="prix" step="0.01" placeholder="0.00" required>
+
+                <label>Date de disponibilité :</label>
+                <input type="date" name="date_pub" required>
+
+                <div class="selection-group">
+                    <label>1. Choisir la Catégorie :</label>
+                    <select id="category-select" required>
+                        <option value="" disabled selected>-- Sélectionner une catégorie --</option>
+                        {% for c in categories %}
+                            <option value="{{ c.id_catg if c.id_catg is defined else c[0] }}">
+                                {{ c.nom_catg if c.nom_catg is defined else c[1] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>2. Choisir le Produit :</label>
+                    <select name="id_prod" id="product-select" required>
+                        <option value="" disabled selected>-- Choisissez d'abord une catégorie --</option>
+                        {% for p in produits %}
+                            <option value="{{ p.id_prod if p.id_prod is defined else p[0] }}"
+                                    data-category="{{ p.id_catg if p.id_catg is defined else p[4] }}"
+                                    class="product-option"
+                                    style="display: none;">
+                                {{ p.nom_prod if p.nom_prod is defined else p[1] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <label>Images de l'article :</label>
+                <input type="file" name="image_annonce" accept="image/*" multiple required>
+                <span class="info-text">Vous pouvez sélectionner plusieurs images en même temps.</span>
+
+                <input type="hidden" name="id_user" value="{{ session['user_id'] }}">
+                <input type="submit" value="Envoyer pour validation" style="background: #10b981; font-size: 18px; margin-top: 20px;">
+            </form>
+
+            <script>
+                document.getElementById('category-select').addEventListener('change', function() {
+                    const selectedCatId = this.value.toString();
+                    const productSelect = document.getElementById('product-select');
+                    const options = productSelect.querySelectorAll('.product-option');
+                    productSelect.value = "";
+
+                    let foundCount = 0;
+                    options.forEach(option => {
+                        if (option.getAttribute('data-category') === selectedCatId) {
+                            option.style.display = 'block';
+                            foundCount++;
+                        } else {
+                            option.style.display = 'none';
+                        }
+                    });
+
+                    if (foundCount > 0) {
+                        productSelect.options[0].innerText = "-- " + foundCount + " produits trouvés --";
+                    } else {
+                        productSelect.options[0].innerText = "-- Aucun produit disponible ici --";
+                    }
+                });
+            </script>
+        {% endif %}
+
+    {% elif section == "categorie" %}
+        <h2>Ajouter une Catégorie</h2>
+        <form method="post">
+            <label>Nom de la catégorie :</label>
+            <input type="text" name="nom_catg" placeholder="Ex: Informatique" required>
+            <input type="submit" value="Enregistrer">
+        </form>
+
+    {% elif section == "produit" %}
+        <h2>Ajouter un Produit</h2>
+        <form method="post">
+            <label>Nom du produit :</label>
+            <input type="text" name="nom_prod" placeholder="Ex: Galaxy S23" required>
+
+            <label>Marque :</label>
+            <input type="text" name="marque" placeholder="Ex: Samsung" required>
+
+            <label>Description :</label>
+            <textarea name="desc_prod" placeholder="Spécifications techniques..."></textarea>
+
+            <label>Associer à une Catégorie :</label>
+            <select name="id_catg" required>
+                <option value="" disabled selected>-- Choisir une catégorie --</option>
+                {% for c in categories %}
+                    <option value="{{ c.id_catg if c.id_catg is defined else c[0] }}">
+                        {{ c.nom_catg if c.nom_catg is defined else c[1] }}
+                    </option>
+                {% endfor %}
+            </select>
+
+
+
+            <input type="submit" value="Ajouter le produit">
+        </form>
+
+    {% elif section == "utilisateur" %}
+        <h2>Ajouter un Utilisateur / Admin</h2>
+        <form method="post">
+            <label>Nom complet :</label>
+            <input type="text" name="nom" placeholder=" " required>
+            <label>Email :</label>
+            <input type="email" name="email" placeholder="" required>
+            <label>Mot de passe :</label>
+            <input type="password" name="password"  placeholder="" required>
+            <label>Rôle :</label>
+            <select name="role">
+                <option value="user">Utilisateur</option>
+                <option value="admin">admin</option>
+            </select>
+            <input type="submit" value="Créer le compte">
+
+        </form>
+
+        {% elif section == "image" %}
+        <h2>Ajouter des Images</h2>
+
+
+        <form method="post" enctype="multipart/form-data">
+            <label>Choisir l'Annonce :</label>
+            <select name="id_ann">
+                {% for a in annonces %}
+                    <option value="{{ a.id_ann }}">{{ a.titre }} (ID: {{ a.id_ann }})</option>
+                {% endfor %}
+            </select>
+            <label>Sélectionner les fichiers :</label>
+            <input type="file" name="images[]" multiple required>
+            <span class="info-text">Vous pouvez sélectionner plusieurs images.</span>
+            <input type="submit" value="Télécharger">
+        </form>
+    {% endif %}
+    <p><a href="{{ url_for('dashboard') }}" class="back-link">← Retour au tableau de bord</a></p>
+
+</body>
+</html>

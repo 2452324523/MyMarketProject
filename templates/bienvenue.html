@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bienvenue</title>
+</head>
+<body style="font-family: Arial; text-align:center; padding-top:100px;">
+
+    <h1>👋 Bienvenue {{ session['user_name'] }}</h1>
+
+    <p>Vous êtes connecté avec succès.</p>
+
+    <a href="{{ url_for('logout') }}"
+       style="padding:10px 20px; background:red; color:white; text-decoration:none; border-radius:5px;">
+       🚪 Logout
+    </a>
+
+</body>
+</html>

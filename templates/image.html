@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static' , filename = 'css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static' , filename = 'css/dataTables.bootstrap5.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static' , filename = 'css/style.css') }}" rel="stylesheet">
+
+
+    <title>Document</title>
+</head>
+
+<body>
+    <a class="nav-brand" href="/">
+        <span>🏪</span> Gestion Annonces
+    </a>
+    <!-- ══════════════ IMAGES ══════════════ -->
+    <h2>Liste des Images</h2>
+    <a class="add" href="/add_image">+ Ajouter une image</a>
+    <table id="example" class="table table-striped">
+        <thead>
+            <tr class="header-blue">
+                <th>ID</th>
+                <th>URL</th>
+                <th>Titre</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for image in images %}
+            <tr>
+                <td>{{ image[0] }}</td>
+                <td><a href="{{ image[1] }}" target="_blank">{{ image[1] }}</a></td>
+                <td>{{ image[2] }}</td>
+                <td>
+                    <a class="btn edit" href="/edit_image/{{ image[0] }}">Modifier</a>
+                    <a class="btn delete" href="/delete_image/{{ image[0] }}"
+                        onclick="return confirm('Supprimer ?')">Supprimer</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">Aucune image trouvée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <script src="{{ url_for('static' ,filename = 'js/jquery-3.7.1.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/dataTables.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/dataTables.bootstrap5.js') }}"></script>
+
+
+    <script>new DataTable('#example');</script>
+
+</body>
+
+</html>

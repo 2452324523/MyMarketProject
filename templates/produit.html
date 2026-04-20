@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static' ,filename = 'css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static' ,filename = 'css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static' ,filename = 'css/dataTables.bootstrap5.css') }}" rel="stylesheet">
+
+
+
+    <title>Document</title>
+</head>
+
+<body>
+    <a class="nav-brand" color="black" href="/">
+        <span>🏪</span> Gestion Annonces
+    </a>
+    <!-- ══════════════ PRODUITS ══════════════ -->
+    <h2>Liste des Produits</h2>
+    <a class="add" href="/add_produit">+ Ajouter un produit</a>
+    <table id="example" class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Marque</th>
+                <th>Description</th>
+                <th>Nom Catégorie</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produit in produits %}
+            <tr>
+                <td>{{ produit[0] }}</td>
+                <td>{{ produit[1] }}</td>
+                <td>{{ produit[2] }}</td>
+                <td>{{ produit[3] }}</td>
+                <td>{{ produit[4] }}</td>
+                <td>
+                    <a class="btn edit" href="/edit_produit/{{ produit[0] }}">Modifier</a>
+                    <a class="btn delete" href="/delete_produit/{{ produit[0] }}"
+                        onclick="return confirm('Supprimer ?')">Supprimer</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Aucun produit trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+    <script src="{{ url_for('static' ,filename = 'js/jquery-3.7.1.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/dataTables.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/dataTables.bootstrap5.js') }}"></script>
+    <script>
+        $(document).ready(function () { $('#example').DataTable() });
+    </script>
+
+</body>
+
+</html>

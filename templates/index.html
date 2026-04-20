@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ===== THEME ===== */
+        :root {
+          --main-color: #1e3a8a;
+          --light-color: #3b82f6;
+          --bg-color: #f4f6fb;
+          --card-bg: #ffffff;
+          --text-dark: #1f2937;
+          --text-light: #6b7280;
+        }
+
+        /* ===== GLOBAL ===== */
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: 'Poppins', sans-serif;
+          background: var(--bg-color);
+          margin-left: 220px;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 220px;
+          height: 100%;
+          background: var(--main-color);
+          color: white;
+          padding: 20px;
+        }
+
+        .sidebar h2 {
+          margin-bottom: 20px;
+        }
+
+        .sidebar a {
+          display: block;
+          color: white;
+          text-decoration: none;
+          margin: 10px 0;
+          padding: 10px;
+          border-radius: 6px;
+        }
+
+        .sidebar a:hover {
+          background: var(--light-color);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+          background: var(--main-color);
+          color: white;
+          padding: 20px;
+          font-size: 22px;
+          font-weight: bold;
+        }
+
+        /* ===== STATS ===== */
+        .stats {
+          display: flex;
+          gap: 20px;
+          padding: 20px;
+          flex-wrap: wrap; /* لضمان تناسق البطاقات عند زيادة عددها */
+        }
+
+        .stat-card {
+          flex: 1;
+          min-width: 180px;
+          background: white;
+          padding: 20px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          gap: 15px;
+          border-left: 4px solid var(--main-color);
+          box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .stat-icon {
+          font-size: 30px;
+        }
+
+        .stat-info .count {
+          font-size: 24px;
+          font-weight: bold;
+        }
+
+        .stat-info .label {
+          color: var(--text-light);
+        }
+
+        /* ===== CARDS ===== */
+        .section-title {
+          padding: 20px;
+          font-size: 20px;
+          font-weight: bold;
+        }
+
+        .cards {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+          gap: 20px;
+          padding: 20px;
+        }
+
+        .card {
+          background: white;
+          border-radius: 12px;
+          overflow: hidden;
+          text-decoration: none;
+          color: inherit;
+          box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+          transition: 0.3s;
+        }
+
+        .card:hover {
+          transform: translateY(-8px);
+        }
+        .card-header {
+        background: white;            /* الخلفية بيضاء */
+        color: #000000;               /* لون الكتابة أسود */
+        padding: 20px;
+        font-weight: bold;            /* جعل الخط عريضاً ليبرز العنوان */
+        border-bottom: 1px solid #f0f0f0; /* خط فاصل خفيف جداً */
+        }
+
+        .card-body {
+        padding: 20px;
+        }
+
+        .btn {
+         padding: 8px 15px;
+         border-radius: 6px;
+         text-decoration: none;
+         font-size: 13px;
+         margin-right: 5px;
+         display: inline-block;
+         transition: 0.3s;
+         }
+
+         .btn-primary {
+          background: white;        /* خلفية بيضاء */
+          color: black;             /* كتابة سوداء */
+          border: 1px solid #ccc;   /* إطار رمادي لتمييز الزر */
+          padding: 8px 15px;
+          border-radius: 6px;
+          text-decoration: none;
+          font-size: 13px;
+          display: inline-block;
+          transition: 0.3s;         /* تأثير ناعم عند التمرير */
+          }
+
+          /* اختياري: تغيير اللون عند تمرير الماوس لكي يشعر المستخدم أنه زر تفاعلي */
+          .btn-primary:hover {
+           background: #f0f0f0;      /* رمادي فاتح جداً عند التمرير */
+           border-color: #999;
+          }
+
+          .btn-outline {
+           border: 1px solid var(--main-color);
+           color: var(--main-color);
+           }
+
+           .btn-outline:hover {
+            background: var(--main-color);
+            color: white;
+            }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>📊 Dashboard</h2>
+  <a href="/dashboard">🏠 Accueil</a>
+  <a href="/admin/validation">🔔 Validation</a>
+    <a href="/utilisateur">👤 Utilisateurs</a>
+  <a href="/categorie">📂 Catégories</a>
+  <a href="/produit">📦 Produits</a>
+  <a href="/annonce">📢 Annonces</a>
+  <a href="/image">🖼️ Images</a>
+</div>
+
+<div class="header">Gestion des Annonces - Admin</div>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-icon">👤</div>
+    <div class="stat-info">
+      <div class="count">{{ users|length if users else 0 }}</div>
+      <div class="label">Utilisateurs</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">🔔</div>
+    <div class="stat-info">
+      <div class="count">{{ demandes|length if demandes else 0 }}</div>
+      <div class="label">En attente</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">📂</div>
+    <div class="stat-info">
+      <div class="count">{{ categories|length if categories else 0 }}</div>
+      <div class="label">Catégories</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">📦</div>
+    <div class="stat-info">
+      <div class="count">{{ produits|length if produits else 0 }}</div>
+      <div class="label">Produits</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">📢</div>
+    <div class="stat-info">
+      <div class="count">{{ annonces|length if annonces else 0 }}</div>
+      <div class="label">Annonces</div>
+    </div>
+  </div>
+
+    <div class="stat-card">
+    <div class="stat-icon">🖼️</div>
+    <div class="stat-info">
+       <div class="count">{{ images|length if annonces else 0 }}</div>
+       <div class="label">Images</div>
+    </div>
+
+  </div>
+
+
+
+
+
+
+</div>
+
+<h2 class="section-title">⚡ Accès rapide</h2>
+
+<div class="cards">
+
+  <a href="/admin/validation" class="card">
+    <div class="card-header">Validation</div>
+    <div class="card-body">
+        <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">Vérifier et approuver les annonces.</p>
+        <a href="/admin/validation" class="btn btn-primary">Examiner</a>
+    </div>
+  </a>
+
+  <a href="/utilisateur" class="card">
+    <div class="card-header">Utilisateurs</div>
+    <div class="card-body">
+      <a href="/utilisateur" class="btn btn-primary">Voir</a>
+      <a href="/add_user" class="btn btn-outline">Ajouter</a>
+    </div>
+  </a>
+
+  <a href="/categorie" class="card">
+    <div class="card-header">Catégories</div>
+    <div class="card-body">
+      <a href="/categorie" class="btn btn-primary">Voir</a>
+      <a href="/add_categorie" class="btn btn-outline">Ajouter</a>
+    </div>
+  </a>
+
+  <a href="/produit" class="card">
+    <div class="card-header">Produits</div>
+    <div class="card-body">
+      <a href="/produit" class="btn btn-primary">Voir</a>
+      <a href="/add_produit" class="btn btn-outline">Ajouter</a>
+    </div>
+  </a>
+
+  <a href="/annonce" class="card">
+    <div class="card-header">Annonces</div>
+    <div class="card-body">
+      <a href="/annonce" class="btn btn-primary">Voir</a>
+      <a href="/add_annonce" class="btn btn-outline">Ajouter</a>
+    </div>
+  </a>
+
+  <a href="/image" class="card">
+    <div class="card-header">Images</div>
+    <div class="card-body">
+        <a href="/image" class="btn btn-primary">Voir</a>
+        <a href="/add_image" class="btn btn-outline">Ajouter</a>
+    </div>
+  </a>
+
+
+
+
+
+
+
+</div>
+
+</body>
+</html>

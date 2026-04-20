@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="{{ url_for('static' ,filename = 'css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static' ,filename = 'css/dataTables.bootstrap5.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static' ,filename = 'css/style.css') }}">
+
+    <title>Document</title>
+</head>
+
+<body>
+    <a class="nav-brand" href="/">
+        <span>🏪</span> Gestion Annonces
+    </a>
+    <!-- ══════════════ ANNONCES ══════════════ -->
+    {% if error %}
+    <div
+        style="background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; padding:10px 16px; border-radius:5px; margin-bottom:16px;">
+        ⚠️ {{ error }}
+    </div>
+    {% endif %}
+
+    <h2>Liste des Annonces</h2>
+    <a class="add" href="/add_annonce">+ Ajouter une annonce</a>
+    <table id="example" class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Description</th>
+                <th>Prix</th>
+                <th>Date</th>
+                <th>Nom Produit</th>
+                <th>Nom Utilisateur</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for annonce in annonces %}
+            <tr>
+                <td>{{ annonce[0] }}</td>
+                <td>{{ annonce[1] }}</td>
+                <td>{{ annonce[2] }}</td>
+                <td>{{ annonce[3] }}</td>
+                <td>{{ annonce[4] }}</td>
+                <td>{{ annonce[5] }}</td>
+                <td>{{ annonce[6] }}</td>
+                <td>
+                    <a class="btn edit" href="/edit_annonce/{{ annonce[0] }}">Modifier</a>
+                    <a class="btn delete" href="/delete_annonce/{{ annonce[0] }}"
+                        onclick="return confirm('Supprimer ?')">Supprimer</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">Aucune annonce trouvée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script src="{{ url_for('static' ,filename = 'js/jquery-3.7.1.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/dataTables.js') }}"></script>
+    <script src="{{ url_for('static' ,filename = 'js/dataTables.bootstrap5.js') }}"></script>
+
+
+    <script>new DataTable('#example');</script>
+
+</body>
+
+</html>

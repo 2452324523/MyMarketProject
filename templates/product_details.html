@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ produit.nom_prod }} - Détails</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --bg: #f1f5f9;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; transition: 0.2s; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); padding-top: 80px; }
+
+        /* هيدر ثابت (Sticky Header) */
+        .fixed-header {
+            position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+            background: white; border-bottom: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .back-btn {
+            text-decoration: none; color: var(--primary); font-weight: 700;
+            font-size: 13px; background: #f1f5f9; padding: 8px 15px; border-radius: 8px;
+        }
+        .back-btn:hover { background: #e2e8f0; }
+
+        .container { max-width: 1200px; margin: auto; padding: 0 20px; }
+
+        /* معلومات المنتج العلوية */
+        .product-info-bar {
+            background: white; padding: 20px; border-radius: 15px;
+            margin-bottom: 25px; border: 1px solid #e2e8f0;
+        }
+        .product-info-bar h1 { font-size: 22px; color: var(--primary); }
+        .product-info-bar p { font-size: 13px; color: #64748b; }
+
+        /* شبكة الإعلانات - كروت مصغرة */
+        .offers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white; border-radius: 12px; overflow: hidden;
+            border: 1px solid #e2e8f0; display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.05); }
+
+        .card-img { width: 100%; height: 160px; object-fit: cover; background: #eee; }
+
+        .card-body { padding: 15px; flex-grow: 1; }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+        .card-price { font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 15px; }
+
+        .seller-tag {
+            font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 5px;
+            padding-top: 10px; border-top: 1px solid #f8fafc;
+        }
+
+        .contact-btn {
+            display: block; width: 100%; padding: 10px; background: var(--primary);
+            color: white; text-align: center; text-decoration: none; border-radius: 8px;
+            font-size: 12px; font-weight: 600; margin-top: 15px;
+        }
+
+        /* اجعل الحاويات مرنة وليست بعرض ثابت */
+         .container {
+            width: 95%; /* بدلاً من px استخدم النسب المئوية */
+            max-width: 1200px;
+            margin: 0 auto;
+         }
+
+/* في الشاشات الصغيرة (أقل من 600px) */
+         @media (max-width: 600px) {
+        /* تصغير الخطوط لتناسب الهاتف */
+           h1 { font-size: 20px !important; }
+
+        /* جعل الأزرار تأخذ عرض الشاشة بالكامل ليسهل الضغط عليها بالإبهام */
+        .btn, .contact-btn {
+          width: 100%;
+          padding: 15px; /* مساحة أكبر للضغط */
+          font-size: 16px;
+        }
+
+        /* تحويل الجداول أو الشبكات (Grids) إلى عمود واحد */
+        .products-grid, .offers-grid {
+          grid-template-columns: 1fr !important;
+        }
+        }
+
+
+
+
+
+
+
+
+    </style>
+</head>
+<body>
+
+    <div class="fixed-header">
+        <div style="font-weight: 800; color: var(--primary); font-size: 18px;">MarketPlace</div>
+        <a href="{{ url_for('user_dashboard') }}" class="back-btn">🔄 Retour au Catalogue</a>
+    </div>
+
+    <div class="container">
+        <div class="product-info-bar">
+            <h1>{{ produit.nom_prod }}</h1>
+            <p>Marque: {{ produit.marque }} | Catégorie: {{ produit.nom_catg }}</p>
+        </div>
+
+        <h3 style="margin-bottom: 20px; font-size: 15px; color: var(--primary);">📢 Offres disponibles</h3>
+
+        <div class="offers-grid">
+            {% for ann in annonces %}
+            <div class="card">
+                {% if ann.url_img %}
+                    <img src="{{ url_for('static', filename='uploads/' + ann.url_img) }}" class="card-img">
+                {% else %}
+                    <img src="https://via.placeholder.com/300x160?text=Pas+d'image" class="card-img">
+                {% endif %}
+
+                <div class="card-body">
+                    <div class="card-title">{{ ann.titre }}</div>
+                    <div class="card-price">{{ ann.prix }} MRU</div>
+
+                    <div class="seller-tag">
+                        <div style="width:20px; height:20px; background:#e2e8f0; border-radius:50%; text-align:center; line-height:20px; font-weight:bold; color:var(--primary);">{{ ann.nom_user[0] }}</div>
+                        <span>Par <strong>{{ ann.nom_user }}</strong></span>
+                    </div>
+
+                    <a href="mailto:{{ ann.email_user }}" class="contact-btn">✉️ Contacter par Email</a>
+                </div>
+            </div>
+            {% else %}
+                <p style="grid-column: 1/-1; text-align: center; padding: 50px; color: #94a3b8;">Aucune offre pour ce produit.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>

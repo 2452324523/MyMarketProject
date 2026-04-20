@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Formulaire</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            max-width: 500px;
+        }
+
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="url"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        input[type="submit"] {
+            margin-top: 20px;
+            padding: 10px 24px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 14px;
+            color: #007bff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════ CATEGORIE ══════════════ -->
+    {% if section == "categorie" %}
+    <h2>Modifier une Catégorie</h2>
+    <form method="post" action="">
+        <label>Nom de la catégorie :</label>
+        <input type="text" name="nom_catg" value="{{ item[1] }}" required>
+        <input type="submit" value="Mettre a jour">
+    </form>
+
+    <!-- ══════════════ UTILISATEUR ══════════════ -->
+    {% elif section == "user" %}
+    <h2>Modifier un Utilisateur</h2>
+    <form method="post" action="">
+        <label>Nom :</label>
+        <input type="text" name="name" value="{{ item[1] }}" required>
+        <label>Prénom :</label>
+        <input type="text" name="prename" value="{{ item[2] }}" required>
+        <label>Email :</label>
+        <input type="email" name="email" value="{{ item[3] }}" required>
+        <label>Mot de passe :</label>
+        <input type="text" name="motpas" value="{{ item[4] }}" required>
+        <label>Rôle :</label>
+       <select name="role">
+       <option value="admin"       {% if item[5] == 'admin' %}selected{% endif %}>Admin</option>
+       <option value="utilisateur" {% if item[5] == 'utilisateur' %}selected{% endif %}>Utilisateur</option>
+       </select>
+        <input type="submit" value="Mettre à jour">
+
+    </form>
+
+    <!-- ══════════════ PRODUIT ══════════════ -->
+    {% elif section == "produit" %}
+    <h2>Modifier un Produit</h2>
+    <form method="post" action="">
+        <label>Nom du produit :</label>
+        <input type="text" name="nom_prod" value="{{ item[1] }}" required>
+        <label>Marque :</label>
+        <input type="text" name="marque" value="{{ item[2] }}" required>
+        <label>Description :</label>
+        <textarea name="desc_prod">{{ item[3] }}</textarea>
+        <label>Catégorie :</label>
+        <select name="id_catg">
+            {% for c in categories %}
+            <option value="{{ c[0] }}" {{ 'selected' if item and item[4]==c[0] else '' }}>
+                {{ c[0] }} – {{ c[1] }}
+            </option>
+            {% endfor %}
+        </select>
+        <input type="submit" value="Mettre a jour">
+    </form>
+
+    <!-- ══════════════ ANNONCE ══════════════ -->
+      {% elif section == "annonce" %}
+   <h2>Modifier une Annonce</h2>
+
+
+
+  <form method="POST" enctype="multipart/form-data">
+
+    <label>Titre :</label>
+    <input type="text" name="titre" value="{{ item.titre }}" required>
+
+    <label>Description :</label>
+    <textarea name="description">{{ item.desc_ann }}</textarea>
+
+    <label>Prix (MRU) :</label>
+    <input type="number" name="prix" step="0.01" value="{{ item.prix }}">
+
+    <label>Date de publication :</label>
+    <input type="date" name="date" value="{{ item.date_pub }}">
+
+    <label>Produit associé :</label>
+    <select name="id_prod">
+        {% for p in produits %}
+        <option value="{{ p.id_prod }}"
+            {% if item.id_prod == p.id_prod %}selected{% endif %}>
+            {{ p.nom_prod }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <!-- ✅ عرض الصورة الحالية -->
+    <label>Image actuelle :</label><br>
+    {% if item.url_img %}
+        <img src="{{ url_for('static', filename='uploads/' + item.url_img) }}" width="150" style="margin-bottom:10px;">
+    {% else %}
+        <p>Aucune image</p>
+    {% endif %}
+
+    <!-- ✅ رفع صورة جديدة -->
+    <label>Changer l'image :</label>
+    <input type="file" name="new_image" accept="image/*">
+
+    <br><br>
+    <input type="submit" value="Mettre à jour">
+
+  </form>
+
+    <!-- ══════════════ IMAGE ══════════════ -->
+    {% elif section == "image" %}
+    <h2>Modifier une Image</h2>
+    <form method="post" action="">
+        <label>URL de l'image :</label>
+        <input type="url" name="url" value="{{ item[1] }}" required>
+        <label>Annonce associée :</label>
+        <select name="titre">
+            {% for a in annonces %}
+            <option value="{{ a[0] }}" {{'selected' if item and item[2]==a[0] else '' }}>
+                {{ a[0] }} – {{ a[1] }}
+            </option>
+            {% endfor %}
+        </select>
+        <input type="submit" value="Mettre a jour">
+    </form>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}">← Retour à la liste</a>
+
+</body>
+
+</html>
